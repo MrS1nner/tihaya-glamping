@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тихая — глэмпинг на озере Таватуй в Свердловской области</title>
+<meta name="description" content="Шесть домов с панорамными окнами в сосновом лесу в часе езды от Екатеринбурга. Посмотрите интерьеры, выберите домик на карте и рассчитайте стоимость отдыха.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Тихая">
+<meta property="og:title" content="Тихая — глэмпинг на озере Таватуй в Свердловской области">
+<meta property="og:description" content="Шесть домов с панорамными окнами в сосновом лесу в часе езды от Екатеринбурга. Посмотрите интерьеры, выберите домик на карте и рассчитайте стоимость отдыха.">
+<meta property="og:image" content="https://mrs1nner.github.io/tihaya-glamping/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Дом с террасой и причалом у озера Таватуй">
+<link rel="canonical" href="https://mrs1nner.github.io/tihaya-glamping/">
+<meta property="og:url" content="https://mrs1nner.github.io/tihaya-glamping/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Тихая — глэмпинг на озере Таватуй в Свердловской области">
+<meta name="twitter:description" content="Шесть домов с панорамными окнами в сосновом лесу в часе езды от Екатеринбурга. Посмотрите интерьеры, выберите домик на карте и рассчитайте стоимость отдыха.">
+<meta name="twitter:image" content="https://mrs1nner.github.io/tihaya-glamping/images/share.jpg">
+<meta name="twitter:image:alt" content="Дом с террасой и причалом у озера Таватуй">
+<link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/manrope-cyrillic-wght-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/manrope-latin-wght-normal.woff2">
+<link rel="stylesheet" href="style.css">
+<body>
+<header id="home">
+<picture><source media="(max-width:760px) and (max-aspect-ratio:9/10)" srcset="images/day-portrait.webp"><img class="scene" fetchpriority="high" src="images/day.webp" alt=""></picture><img class="scene dark" alt="">
+<div class="wrap">
+<div class="top"><a class="logo" href="#home"><svg viewBox="0 0 60 53" width="53" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 37H59M10 42H50M19 47H41M30 36V3L18 26M30 3L42 26M30 13L16 36M30 13L44 36M2 36L14 16L20 26M40 26L46 16L58 36M14 25V37M46 25V37"/></svg>Тихая</a>
+<nav><a href="#about">О нас</a><a href="#houses">Домики</a><a href="#area">Карта</a><a href="#rest">Отдых</a><a href="#gallery">Галерея</a><a href="#contacts">Контакты</a></nav>
+<a href="#area" class="outline">Забронировать</a><button id="menu" aria-label="Меню" aria-expanded="false" aria-controls="drawer"><span></span><span></span></button></div>
+<div class="lead">
+<div class="place"><span data-icon="pin"></span>Озеро Таватуй, Свердловская область</div>
+<h1>Тишина<br>у воды</h1>
+<p>Глэмпинг в сосновом лесу в часе езды<br> от Екатеринбурга</p>
+</div>
+<div class="switch"><button data-night="0" class="active"><span data-icon="sun"></span>День</button><button data-night="1"><span data-icon="moon"></span>Ночь</button></div>
+<div class="bar" id="search"></div>
+</div></header>
+<main>
+<section class="wrap" id="about">
+<div><small>О глэмпинге</small><h2>Между соснами<br>и озером</h2></div>
+<div class="story"><p>На западном берегу Таватуя среди соснового леса расположились шесть домов с панорамными окнами и собственными террасами.</p>
+<p>Утром — кофе у воды. Днём — прогулки по лесу и озеру. Вечером — баня на дровах и костёр под открытым небом.</p></div>
+<div class="facts"><div><span>6</span> домов</div><div><span>3</span> категории</div><div><span>1</span> час от Екатеринбурга</div></div>
+</section>
+<section id="houses" class="wrap"><small>Проживание</small><h2>Домики</h2><div class="cards"></div></section>
+<section id="area"><div class="wrap"><small>Бронирование</small><h2>Выберите домик</h2><div class="bar" id="filters"></div>
+<div class="tools"><div class="tabs"><button id="mapBtn" class="active">Карта</button><button id="listBtn">Список</button></div><div class="legend"><span>Свободен</span><span>Выбран</span><span>Недоступен</span></div></div>
+<div id="notice" hidden></div><div class="layout"><div id="viewport"><div id="world"><img data-src="images/map.webp" width="1536" height="1024" alt="План территории" draggable="false"><div id="pins"></div><b style="left:79%;top:46%">Баня</b><b style="left:87%;top:60%">Причал</b><b class="fire" style="left:43%;top:47%">Костёр</b></div><div class="zoom"><button aria-label="Приблизить">+</button><button aria-label="Отдалить">−</button><button aria-label="Вся карта">⤢</button></div></div><div id="list" hidden></div><article id="detail" aria-live="polite"></article></div><button hidden id="clearDemo">Сбросить демо-бронирования</button></div></section>
+<section id="rest" class="wrap"><small>Услуги</small><h2>День у озера</h2><div class="cards"></div><p>Добавьте услуги при бронировании. Прогулки по лесу и вечера у костра входят в стоимость проживания.</p></section>
+<section id="gallery" class="wrap"><small>Галерея</small><h2>В гостях у «Тихой»</h2><div id="photos"></div></section>
+<section id="faq" class="wrap"><h2>Частые вопросы</h2>
+<details><summary>Во сколько заезд и выезд?</summary>Ждём вас с 15:00. В день отъезда освободите дом до 12:00. Ключи выдаём у въезда.</details>
+<details><summary>Что есть в каждом доме?</summary>Кухня с посудой, холодильник, душ, санузел, полотенца, постельное бельё, отопление и Wi-Fi. Для кофе есть турка и молотые зёрна.</details>
+<details><summary>Можно приехать с детьми или питомцем?</summary>Да, укажите всех детей в числе гостей. Можно взять одну собаку до 10 кг без доплаты. На общих дорожках держите её на поводке.</details>
+<details><summary>Где оставить автомобиль?</summary>У въезда оборудована бесплатная стоянка. Тележки для багажа стоят у ворот.</details>
+<details><summary>Как отменить демо-бронирование?</summary>В том же браузере откройте раздел «Выберите домик». Под картой или списком нажмите «Сбросить демо-бронирования» и подтвердите сброс. Он удалит все ваши демо-брони в этом браузере. Оплаты и штрафов нет.</details><details><summary>Нужно ли вносить предоплату?</summary>Это демонстрационный сайт. Оплата не требуется, данные никуда не отправляются, реальная бронь не создаётся.</details></section>
+</main>
+<footer id="contacts"><div class="wrap intro"><div><small>Контакты</small><h2>Как добраться</h2><p>Свердловская область, озеро Таватуй<br>Западный берег, бухта Тихая</p><p>Из Екатеринбурга по Серовскому тракту до поворота на Калиново. За посёлком следуйте по лесной дороге 3 км до деревянных ворот с вывеской «Тихая».</p></div><div><h3>+7 (000) 555-01-06</h3>hello@tihaya.example<p>Ежедневно с 9:00 до 21:00</p><div class="return"><a class="outline" href="#area">Выбрать домик</a><a href="#home" aria-label="Вернуться наверх"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></a></div><p>Демонстрационный проект. Контакты и маршрут вымышлены.</p></div></div></footer>
+<dialog id="drawer" aria-label="Навигация"><button class="close" aria-label="Закрыть меню">×</button><a class="primary" href="#area">Забронировать</a></dialog>
+<dialog id="calendar"><button class="close" aria-label="Закрыть">×</button><h3>Даты поездки</h3><div id="months"></div></dialog>
+<dialog id="booking"><button class="close" aria-label="Закрыть">×</button><div id="order"></div></dialog>
+<dialog id="light" aria-label="Просмотр фотографий"><button class="close" aria-label="Закрыть">×</button><img alt="Фото глэмпинга"><div><button aria-label="Предыдущее"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span aria-live="polite"></span><button aria-label="Следующее"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></dialog>
+<script src="app.js"></script></body></html>
