@@ -1,0 +1,36 @@
+name: Portfolio feedback verification
+on:
+  push:
+    branches: [fix/mobile-photo-motion]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch exact fix branches
+        run: |
+          mkdir sites
+          git clone --depth 1 --branch fix/mobile-photo-motion https://github.com/MrS1nner/tihaya-glamping.git sites/tihaya-glamping
+          git clone --depth 1 --branch fix/booking-navigation-and-date https://github.com/MrS1nner/depth-detailing.git sites/depth-detailing
+          git clone --depth 1 --branch fix/faq-and-anchor-focus https://github.com/MrS1nner/belova-dent.git sites/belova-dent
+          git clone --depth 1 --branch fix/cart-close-alignment https://github.com/MrS1nner/solnce-bakery.git sites/solnce-bakery
+          for site in sites/*; do node --check "$site/app.js"; done
+      - name: Install browser test tools
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium webkit
+      - name: Test both engines
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory sites >/tmp/qa-http.log 2>&1 &
+          node qa/check-feedback.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: feedback-screenshots
+          path: qa-results/
+          retention-days: 7
