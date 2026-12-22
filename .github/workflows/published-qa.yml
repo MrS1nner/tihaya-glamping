@@ -1,4 +1,4 @@
-name: Published portfolio verification
+name: Verify deferred service image loading
 on:
   push:
     branches: [fix/mobile-rendering]
@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        site: [tihaya-glamping, depth-detailing, belova-dent, solnce-bakery]
+        site: [depth-detailing]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,6 +22,13 @@ jobs:
         run: |
           npm install --no-save playwright lighthouse@12.8.2
           npx playwright install --with-deps chromium webkit
+      - name: Wait for the latest GitHub Pages deployment
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsSL "https://mrs1nner.github.io/depth-detailing/app.js?qa=$i" -o /tmp/depth-app.js && echo "2cae041b100efc36024ea1fe24c166a974db15fbc51ef0d1ec3b2ca30b68e01e  /tmp/depth-app.js" | sha256sum -c; then exit 0; fi
+            sleep 5
+          done
+          exit 1
       - name: Verify live site in Chromium and WebKit
         env:
           QA_SITE: ${{ matrix.site }}

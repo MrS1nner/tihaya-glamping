@@ -79,7 +79,9 @@ for(const [browserName,engine] of Object.entries({chromium,webkit})){
   page.on('pageerror',e=>issues.push(browserName+' '+site+' JS '+e.message));
   page.on('response',r=>{if(r.status()>=400)issues.push(browserName+' '+site+' HTTP '+r.status()+' '+r.url())});
   try{
-   await open(page,site);
+   const initialRequests=[];page.on('request',r=>initialRequests.push(r.url()));
+   await open(page,site);await page.waitForTimeout(2000);
+   check(!initialRequests.some(u=>/\/images\/s[1-4]-.*\.webp/.test(u)),'no eager secondary service images');console.log('PASS',browserName,'no eager secondary service images');
    if(site==='depth-detailing'){
     for(const w of [761,768]){
      const pattern='**/images/s5-*.webp';
@@ -102,7 +104,7 @@ for(const [browserName,engine] of Object.entries({chromium,webkit})){
    await open(page,site);await page.waitForTimeout(1800);await page.screenshot({path:'qa-results/'+browserName+'-'+site+'-desktop.png'});
    await page.setViewportSize({width:390,height:844});await open(page,site);await page.waitForTimeout(1800);
    await page.screenshot({path:'qa-results/'+browserName+'-'+site+'-mobile.png'});
-   await functional[site](page);console.log('PASS',browserName,site,'functional flow');
+   await page.locator('#tabs').scrollIntoViewIfNeeded();await page.waitForTimeout(1500);await page.screenshot({path:'qa-results/'+browserName+'-depth-services.png'});await functional[site](page);console.log('PASS',browserName,site,'functional flow');
    const o=await overflow(page);if(o>1)issues.push(browserName+' '+site+' after interaction overflow '+o);
   }catch(e){issues.push(browserName+' '+site+' '+e.message);console.log('FAIL',browserName,site,e.message);await page.screenshot({path:'qa-results/'+browserName+'-'+site+'-failure.png'}).catch(()=>{});}
   await ctx.close();
