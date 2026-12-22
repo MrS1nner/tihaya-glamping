@@ -1,0 +1,42 @@
+name: Published portfolio verification
+on:
+  push:
+    branches: [fix/mobile-rendering]
+    paths: ['.github/workflows/published-qa.yml', 'qa/published.mjs']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [tihaya-glamping, depth-detailing, belova-dent, solnce-bakery]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser and Lighthouse tools
+        run: |
+          npm install --no-save playwright@1.56.1 lighthouse@12.8.2
+          npx playwright install --with-deps chromium webkit
+      - name: Verify live site in Chromium and WebKit
+        env:
+          QA_SITE: ${{ matrix.site }}
+        run: node qa/published.mjs
+      - name: Audit deployed site with Lighthouse
+        if: always()
+        env:
+          QA_SITE: ${{ matrix.site }}
+        run: |
+          mkdir -p qa-results
+          export CHROME_PATH="$(which google-chrome)"
+          URL="https://mrs1nner.github.io/$QA_SITE/"
+          npx lighthouse "$URL" --quiet --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path=qa-results/lighthouse-mobile.json
+          npx lighthouse "$URL" --quiet --preset=desktop --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path=qa-results/lighthouse-desktop.json
+          node --input-type=module -e 'import fs from "node:fs"; for(const mode of ["mobile","desktop"]){const r=JSON.parse(fs.readFileSync("qa-results/lighthouse-"+mode+".json"));console.log("LIGHTHOUSE",mode,JSON.stringify(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)])))); console.log("LCP",r.audits["largest-contentful-paint"].displayValue,"CLS",r.audits["cumulative-layout-shift"].displayValue,"TBT",r.audits["total-blocking-time"].displayValue);}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-${{ matrix.site }}
+          path: qa-results/
+          retention-days: 7
