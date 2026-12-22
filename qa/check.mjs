@@ -8,7 +8,7 @@ await mkdir('qa-results',{recursive:true});
 const check=(ok,msg)=>assert.ok(ok,msg);
 const wait=(page,fn,arg)=>page.waitForFunction(fn,arg,{timeout:8000});
 const open=async(page,site)=>{await page.goto('http://127.0.0.1:8765/'+site+'/',{waitUntil:'load'});await page.evaluate(()=>document.fonts.ready);};
-const visible=async(page,sel)=>page.locator(sel).waitFor({state:'visible',timeout:8000});
+const visible=async(page,sel)=>page.locator(sel).first().waitFor({state:'visible',timeout:8000});
 const click=async(page,sel)=>page.locator(sel).first().click({timeout:8000});
 const imageLoaded=async(page,sel)=>wait(page,sel=>{const im=document.querySelector(sel);return im?.complete&&im.naturalWidth>0},sel);
 const overflow=async(page)=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
@@ -79,6 +79,23 @@ for(const [browserName,engine] of Object.entries({chromium,webkit})){
   page.on('response',r=>{if(r.status()>=400)issues.push(browserName+' '+site+' HTTP '+r.status()+' '+r.url())});
   try{
    await open(page,site);
+   if(site==='depth-detailing'){
+    for(const w of [761,768]){
+     const pattern='**/images/s5-*.webp';
+     let release;
+     const hold=new Promise(r=>release=r);
+     await page.route(pattern,async route=>{await hold;await route.continue()});
+     await page.setViewportSize({width:w,height:844});
+     await page.goto('http://127.0.0.1:8765/'+site+'/',{waitUntil:'domcontentloaded'});
+     await page.locator('.studio').scrollIntoViewIfNeeded();
+     const before=await overflow(page);release();
+     await imageLoaded(page,'.studio img');
+     const after=await overflow(page);
+     console.log(browserName,site,w,'studio before',before,'after',after);
+     check(before<=1&&after<=1,'studio pre/post image overflow '+w+' '+before+'/'+after);
+     await page.unroute(pattern);
+    }
+   }
    const widthsForSite=site==='depth-detailing'?widths:[320,390,768,1440];
    for(const w of widthsForSite){await page.setViewportSize({width:w,height:844});await page.waitForTimeout(80);const o=await overflow(page);if(o>1)issues.push(browserName+' '+site+' width '+w+' overflow '+o);console.log(browserName,site,w,'overflow',o);}
    await page.screenshot({path:'qa-results/'+browserName+'-'+site+'-desktop.png'});
