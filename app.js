@@ -9,19 +9,42 @@ const paths={
  chev:'M5 9l7 7 7-7',search:'M18 10a8 8 0 1 1-16 0a8 8 0 1 1 16 0M16 16l6 6'}
 const icon=k=>'<svg aria-hidden="true" class="'+(k==='pin'?'location':k)+'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 all('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon))
-let sceneRequest=0
+let sceneRequest=0, wantsNight=false
 const portrait=matchMedia('(max-width:760px) and (max-aspect-ratio:9/10)')
-all('[data-night]').forEach((b,i,a)=>{b.onclick=async()=>{
- const request=++sceneRequest
- if(i){
-  const dark=$('.dark'),src=pic(portrait.matches?'night-portrait':'night')
-  if(dark.getAttribute('src')!==src)dark.src=src
-  try{await dark.decode()}catch{return}
-  if(sceneRequest!==request)return
+const scenes=$('.night-layer'), modeButtons=all('[data-night]')
+const nightImages=new Map()
+function loadNight(src){
+ if(!nightImages.has(src)){
+  const img=new Image()
+  img.className='scene dark';img.alt=''
+  const ready=new Promise((resolve,reject)=>{
+   img.onload=()=>resolve(img);img.onerror=reject;img.src=src
+  }).then(async image=>{
+   if(image.decode)try{await image.decode()}catch{if(!image.naturalWidth)throw Error('Image unavailable')}
+   return image
+  }).catch(error=>{nightImages.delete(src);throw error})
+  nightImages.set(src,ready)
  }
- $('header').classList.toggle('night',!!i);a.forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b)})}})
-$('[data-night]').click()
-portrait.onchange=()=>{if($('.dark').hasAttribute('src'))$('.dark').src=pic(portrait.matches?'night-portrait':'night')}
+ return nightImages.get(src)
+}
+async function setScene(night){
+ wantsNight=night
+ const request=++sceneRequest
+ if(night){
+  try{
+   const image=await loadNight('images/'+(portrait.matches?'night-portrait':'night')+'.webp')
+   if(request!==sceneRequest)return
+   if(scenes.firstElementChild!==image)scenes.replaceChildren(image)
+  }catch{return}
+ }
+ if(request!==sceneRequest)return
+ $('#home').classList.toggle('night',night)
+ modeButtons.forEach((button,i)=>{button.classList.toggle('active',!!i===night);button.setAttribute('aria-pressed',String(!!i===night))})
+}
+modeButtons.forEach((button,i)=>button.onclick=()=>setScene(!!i))
+portrait.addEventListener('change',()=>{if(wantsNight)setScene(true)})
+document.addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('keyboard-nav')},true)
+document.addEventListener('pointerdown',()=>document.documentElement.classList.remove('keyboard-nav'),true)
 const drawer=$('#drawer'),menu=$('#menu')
 drawer.prepend($('.logo').cloneNode(true),$('nav').cloneNode(true))
 menu.onclick=()=>{drawer.showModal();menu.setAttribute('aria-expanded','true')}
@@ -137,7 +160,7 @@ clearDemo.onclick=()=>{
 }
 function render(){
  clearDemo.hidden=!saved.length
- bar($('#search'),true);bar($('#filters'),false)
+ bar($('#search'),true);$('#search').removeAttribute('aria-busy');bar($('#filters'),false)
  const free=freeCount(),notice=$('#notice')
  notice.hidden=category===null&&free>0
  notice.textContent=''
@@ -259,9 +282,6 @@ const lazy='IntersectionObserver' in window?new IntersectionObserver(entries=>{
  for(const entry of entries)if(entry.isIntersecting){lazy.unobserve(entry.target);loadPhoto(entry.target)}
 },{rootMargin:'450px 0px'}):null
 all('img[data-src]').forEach(img=>lazy?lazy.observe(img):loadPhoto(img))
-booking.addEventListener('keydown',e=>{if(e.key==='Tab')booking.classList.add('keyboard-focus')})
-booking.addEventListener('pointerdown',()=>booking.classList.remove('keyboard-focus'))
-booking.addEventListener('close',()=>booking.classList.remove('keyboard-focus'))
 
 // Keep all content visible without JavaScript and when motion is reduced.
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -279,25 +299,23 @@ function reveal(node,kind='text',delay=0){
   photo:[{clipPath:'inset(9% 0 9% 0 round 18px)',scale:'.965',opacity:.4},{clipPath:'inset(0 round 18px)',scale:'1',opacity:1}],
   pin:[{scale:'.65',opacity:.18},{scale:1,opacity:1}]
  }
- const anim=node.animate(frames[kind],{duration:{scene:1400,text:1050,photo:1200,pin:900}[kind],delay,easing:'cubic-bezier(.22,.7,.25,1)',fill:'backwards'})
+ const anim=node.animate(frames[kind],{duration:{scene:1400,text:1050,photo:1200,pin:900}[kind]+(innerWidth<=760?220:0),delay,easing:'cubic-bezier(.25,.46,.45,.94)',fill:'backwards'})
  running.set(node,anim)
  anim.onfinish=()=>{if(running.get(node)===anim)running.delete(node)}
 }
 function finishMotion(){for(const node of running.keys())settle(node)}
 reduced.addEventListener('change',finishMotion)
 for(const evt of ['pointerdown','focusin'])document.addEventListener(evt,e=>{
- for(const node of running.keys())if(node.contains(e.target)||e.target.contains(node)||node.matches('.pin'))settle(node)
+ for(const node of running.keys())if(node.contains(e.target)||e.target.contains(node))settle(node)
 },true)
 if(!location.hash||location.hash==='#home'){
- all('.scene').forEach(el=>reveal(el,'scene'))
- all('h1,.lead p,#search').forEach((el,i)=>reveal(el,'text',i*125))
+ all('h1,.lead p').forEach((el,i)=>reveal(el,'text',i*125))
 }
 if('IntersectionObserver' in window){
  let last=scrollY,down=true
  addEventListener('scroll',()=>{
   if(scrollY===last)return
   const next=scrollY>last
-  if(!next&&down)finishMotion()
   down=next;last=scrollY
  },{passive:true})
  const targets=all('#about>div,main section>small,main section>h2,#area .wrap>small,#area h2,#filters,.tools,.layout,.cards article,#rest>p,#photos button,#faq details,footer .intro>div')
