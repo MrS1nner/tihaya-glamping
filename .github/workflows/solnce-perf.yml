@@ -1,0 +1,37 @@
+name: Compare SOLNCE performance
+on:
+  push:
+    branches: [fix/mobile-rendering]
+    paths: ['.github/workflows/solnce-perf.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir -p sites qa-results
+          git clone --depth 1 https://github.com/MrS1nner/solnce-bakery.git sites/current
+          git -C sites/current fetch --depth 1 origin c7735e6c3e00eb8d6e94a545b9774ecb894ba35e
+          git -C sites/current worktree add --detach ../baseline FETCH_HEAD
+          npm install --no-save lighthouse@12.8.2
+      - name: Audit baseline, current and live in the same runner
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory sites >/tmp/portfolio-http.log 2>&1 &
+          export CHROME_PATH="$(which google-chrome)"
+          for mode in baseline current public; do
+            URL="http://127.0.0.1:8765/$mode/"
+            if [ "$mode" = public ]; then URL="https://mrs1nner.github.io/solnce-bakery/"; fi
+            npx lighthouse "$URL" --quiet --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --output=json --output-path="qa-results/lighthouse-$mode.json"
+          done
+          node --input-type=module -e 'import fs from "node:fs";for (const mode of ["baseline","current","public"]){const r=JSON.parse(fs.readFileSync("qa-results/lighthouse-"+mode+".json"));console.log("LIGHTHOUSE",mode,JSON.stringify(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,Math.round(v.score*100)]))),"LCP",r.audits["largest-contentful-paint"].displayValue,"TBT",r.audits["total-blocking-time"].displayValue,"benchmark",r.environment.benchmarkIndex);}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solnce-performance-comparison
+          path: qa-results/
+          retention-days: 7
