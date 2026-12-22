@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="style.css">
 <body>
 <header id="home">
-<picture><source media="(max-width:760px) and (max-aspect-ratio:9/10)" srcset="images/day-portrait.webp"><img class="scene" fetchpriority="high" src="images/day.webp" alt=""></picture><img class="scene dark" alt="">
+<div class="scenes" aria-hidden="true"><picture><source media="(max-width:760px) and (max-aspect-ratio:9/10)" srcset="images/day-portrait.webp"><img class="scene" fetchpriority="high" src="images/day.webp" alt=""></picture><div class="night-layer"></div></div>
 <div class="wrap">
 <div class="top"><a class="logo" href="#home"><svg viewBox="0 0 60 53" width="53" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 37H59M10 42H50M19 47H41M30 36V3L18 26M30 3L42 26M30 13L16 36M30 13L44 36M2 36L14 16L20 26M40 26L46 16L58 36M14 25V37M46 25V37"/></svg>Тихая</a>
 <nav><a href="#about">О нас</a><a href="#houses">Домики</a><a href="#area">Карта</a><a href="#rest">Отдых</a><a href="#gallery">Галерея</a><a href="#contacts">Контакты</a></nav>
@@ -33,8 +33,8 @@
 <h1>Тишина<br>у воды</h1>
 <p>Глэмпинг в сосновом лесу в часе езды<br> от Екатеринбурга</p>
 </div>
-<div class="switch"><button data-night="0" class="active"><span data-icon="sun"></span>День</button><button data-night="1"><span data-icon="moon"></span>Ночь</button></div>
-<div class="bar" id="search"></div>
+<div class="switch"><button data-night="0" class="active" aria-pressed="true"><span data-icon="sun"></span>День</button><button data-night="1" aria-pressed="false"><span data-icon="moon"></span>Ночь</button></div>
+<div class="bar" id="search" aria-busy="true"><button class="field dates" disabled><span data-icon="date"></span><span><em>Даты проживания</em><strong>Выберите даты</strong></span><span data-icon="chev"></span></button><div class="field people"><span data-icon="guest"></span><span><em>Гости</em><strong>2 гостя</strong></span><div class="steps"><button disabled aria-label="Уменьшить число гостей">−</button><button disabled aria-label="Увеличить число гостей">+</button></div></div><button class="primary" disabled><span data-icon="search"></span>Найти домик</button></div>
 </div></header>
 <main>
 <section class="wrap" id="about">

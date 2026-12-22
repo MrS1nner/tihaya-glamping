@@ -12,10 +12,14 @@ button:disabled{opacity:.45;cursor:default}
 a:hover,button:enabled:hover,#houses .cards img:hover,#rest .cards img:hover{opacity:.8}
 svg,img{display:block}img{width:100%;object-fit:cover}
 .wrap{width:89%;max-width:1440px;margin:auto}
-header{isolation:isolate;color:white;position:relative;background:#292825}
-.scene,header:after{position:absolute;inset:0;z-index:-1;content:"";object-position:center 44%;height:100%;width:100%}
-.dark{opacity:0;transition:opacity 1.1s}
-.night .dark{opacity:1}
+header{color:white;position:relative;background:#292825}
+.scenes{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.scenes picture,.scene,.night-layer{position:absolute;inset:0;height:100%;width:100%}
+.scene{object-position:center 44%}
+.night-layer{opacity:0;transition:opacity 1.1s}
+.night .night-layer{opacity:1}
+header:after{position:absolute;inset:0;z-index:1;content:"";pointer-events:none}
+header>.wrap{position:relative;z-index:2}
 header:after{background:linear-gradient(90deg,rgba(21,18,14,.64),transparent 68%),linear-gradient(#14110db0,transparent 24%,transparent 53%,#16130f96)}
 header .wrap{min-height:max(720px,100svh);display:flex;flex-direction:column;padding-bottom:5vh}
 .top,.logo,nav,.place,.switch,.switch button,.bar,.field,.primary,.outline,.tabs,.tools,.legend,.legend span,.flex{display:flex;align-items:center}
@@ -123,7 +127,7 @@ header .wrap{min-height:max(720px,100svh);padding-bottom:20px}
 .lead{padding:0;margin:auto 0 20px;text-shadow:0 2px 14px #0009}
 h1{font-size:clamp(63px,17.5vw,100px);margin:17px 0}
 .lead p{font-size:16px}.place{font-size:14px;gap:5px}
-.switch{order:-1;position:absolute;top:94px;right:4.5%;margin:0}
+.switch{order:-1;position:absolute;top:94px;right:0;margin:0}
 .switch button{padding:7px 12px}
 
 
@@ -452,10 +456,11 @@ button,.outline,nav a{font-weight:550}
  .serviceRate{white-space:normal}
 }
 @media(max-width:365px){#search:empty{height:196px}}
-#booking input:is([name=guest],[name=phone]):focus{outline:none}
-#booking.keyboard-focus input:is([name=guest],[name=phone]):focus{background:var(--stone)}
+html:not(.keyboard-nav) dialog :focus,html:not(.keyboard-nav) :is(#menu,.bar button,#detail button):focus{outline:none}
+html.keyboard-nav dialog input:focus-visible{outline:3px solid #976537;outline-offset:3px}
+#search[aria-busy=true] [data-icon]{display:inline-flex;width:20px;flex:none}
 
-header{overflow:clip}
+
 #menu span{margin:6px auto}
 .return{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .return a[href="#home"]{flex:none;display:grid;place-items:center;width:50px;height:50px;border:1px solid #ffffff96;border-radius:50%}
