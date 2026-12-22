@@ -9,7 +9,8 @@ button,a,select,summary{cursor:pointer;color:inherit;font:inherit;text-decoratio
 button,select{border:0;background:none;padding:0}
 button,a,#houses .cards img,#rest .cards img{transition:background .24s,color .24s,opacity .24s}
 button:disabled{opacity:.45;cursor:default}
-a:hover,button:enabled:hover,#houses .cards img:hover,#rest .cards img:hover{opacity:.8}
+a:hover,button:enabled:hover{opacity:.8}
+@media(hover:hover) and (pointer:fine){#houses .cards img:hover,#rest .cards img:hover{opacity:.8}}
 svg,img{display:block}img{width:100%;object-fit:cover}
 .wrap{width:89%;max-width:1440px;margin:auto}
 header{color:white;position:relative;background:#292825}

@@ -286,6 +286,7 @@ all('img[data-src]').forEach(img=>lazy?lazy.observe(img):loadPhoto(img))
 // Keep all content visible without JavaScript and when motion is reduced.
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const running=new Map()
+const lightPhotoMotion=matchMedia('(max-width:760px), (hover:none) and (pointer:coarse)')
 function settle(node){
  const animation=running.get(node)
  if(animation){animation.cancel();running.delete(node)}
@@ -293,6 +294,15 @@ function settle(node){
 function reveal(node,kind='text',delay=0){
  if(!node||reduced.matches)return
  settle(node)
+ // On touch screens avoid animated clipping and scaling of decoded photos.
+ if(kind==='photo'&&lightPhotoMotion.matches){
+  const img=node.matches('img')?node:node.querySelector('img')
+  if(!img?.complete||!img.naturalWidth)return
+  const anim=node.animate([{opacity:.68},{opacity:1}],{duration:520,delay:Math.min(delay,100),easing:'ease-out',fill:'backwards'})
+  running.set(node,anim)
+  anim.onfinish=()=>{if(running.get(node)===anim)running.delete(node)}
+  return
+ }
  const frames={
   scene:[{scale:'1.045',filter:'brightness(.84)'},{scale:'1',filter:'brightness(1)'}],
   text:[{opacity:.15,translate:'0 22px'},{opacity:1,translate:'0 0'}],
