@@ -8,16 +8,19 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         site: [tihaya-glamping, depth-detailing, belova-dent, solnce-bakery]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Install browser and Lighthouse tools
         run: |
-          npm install --no-save playwright@1.56.1 lighthouse@12.8.2
+          npm install --no-save playwright lighthouse@12.8.2
           npx playwright install --with-deps chromium webkit
       - name: Verify live site in Chromium and WebKit
         env:
