@@ -1,4 +1,4 @@
-name: Portfolio feedback verification
+name: Verify centered touch date
 on:
   push:
     branches: [fix/mobile-photo-motion]
@@ -15,10 +15,7 @@ jobs:
       - name: Fetch exact fix branches
         run: |
           mkdir sites
-          git clone --depth 1 --branch fix/mobile-photo-motion https://github.com/MrS1nner/tihaya-glamping.git sites/tihaya-glamping
           git clone --depth 1 --branch fix/booking-navigation-and-date https://github.com/MrS1nner/depth-detailing.git sites/depth-detailing
-          git clone --depth 1 --branch fix/faq-and-anchor-focus https://github.com/MrS1nner/belova-dent.git sites/belova-dent
-          git clone --depth 1 --branch fix/cart-close-alignment https://github.com/MrS1nner/solnce-bakery.git sites/solnce-bakery
           for site in sites/*; do node --check "$site/app.js"; done
       - name: Install browser test tools
         run: |
@@ -31,6 +28,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: feedback-screenshots
+          name: centered-date-screenshots
           path: qa-results/
           retention-days: 7

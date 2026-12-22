@@ -44,6 +44,14 @@ async function depthTest(p,engine,width){
  const date=fields.nth(3);
  await date.fill(await date.getAttribute('min'));
  check((await date.inputValue()).length===10,'native date populated');
+ if(width<800){
+  const overlay=p.locator('.date-value');
+  await overlay.waitFor({state:'visible'});
+  const geometry=await overlay.evaluate(e=>{const r=e.getBoundingClientRect(),i=e.previousElementSibling.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(e);const t=range.getBoundingClientRect();return {center:r.y+r.height/2,field:i.y+i.height/2,text:t.y+t.height/2,value:e.textContent,aria:e.getAttribute('aria-hidden'),events:getComputedStyle(e).pointerEvents}});
+  check(Math.abs(geometry.center-geometry.field)<1&&Math.abs(geometry.text-geometry.field)<3,'date value is centered '+JSON.stringify(geometry));
+  check(geometry.value===(await date.inputValue()).split('-').reverse().join('.')&&geometry.aria==='true'&&geometry.events==='none','visible value synchronized and native input interactive');
+  console.log('VALUE CENTER',engine,width,JSON.stringify(geometry));
+ }
  const rects=await fields.evaluateAll(es=>es.map(e=>({height:e.getBoundingClientRect().height,padding:getComputedStyle(e).paddingBlock,display:getComputedStyle(e,'::-webkit-date-and-time-value').display,align:getComputedStyle(e,'::-webkit-date-and-time-value').alignItems})));
  check(rects.every(r=>Math.abs(r.height-rects[0].height)<1),'equal input height');
  console.log('DATE',engine,width,JSON.stringify(rects));
@@ -94,7 +102,7 @@ async function solnceTest(p,engine,width){
  await center('empty');await click(p,'[data-product="0"] [data-plus]');await center('filled');
  check(await p.locator('#count').innerText()==='1','cart preserved');
 }
-const tests={'tihaya-glamping':photoTest,'depth-detailing':depthTest,'belova-dent':belovaTest,'solnce-bakery':solnceTest};
+const tests={'depth-detailing':depthTest};
 for(const [engine,browserType] of Object.entries({chromium,webkit})){
  const browser=await browserType.launch({headless:true});
  for(const [site,test] of Object.entries(tests)){
